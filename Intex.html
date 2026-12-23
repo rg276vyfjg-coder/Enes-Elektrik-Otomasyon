@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>ENES ELEKTRİK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#eef4ff;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:linear-gradient(135deg,#101b31,#080b12);border-bottom:1px solid #183b69}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#40a9ff}
+.logo span{color:#fff}
+header p{color:#8da5c4;margin-bottom:0}
+main{padding:18px;max-width:700px;margin:auto}
+h2{font-size:19px;margin:22px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card,.panel{background:#111927;border:1px solid #1d3554;border-radius:15px;padding:16px;margin-bottom:12px}
+.card{min-height:105px;cursor:pointer}
+.card:active{border-color:#35aaff}
+.card b{display:block;margin:9px 0;color:#fff}
+.card small{color:#91a8c5}
+.symbol{font-size:25px;color:#38aaff}
+button{background:#087bd5;color:white;border:0;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;background:#080f1b;border:1px solid #29415f;border-radius:9px;color:white;font-size:16px}
+label{color:#a9bdd8;font-size:13px}
+.result{color:#4ab5ff;font-size:21px;font-weight:bold;margin-top:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 18px;background:#0d1420;position:sticky;top:0}
+nav button{white-space:nowrap;background:#17263a}
+section{display:none}
+section.active{display:block}
+.back{background:#24364e;margin-bottom:10px}
+.item{padding:12px 0;border-bottom:1px solid #26364b}
+footer{text-align:center;color:#647b99;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ENES <span>ELEKTRİK</span></div>
+ <p>Elektrik • Otomasyon • Teknik Bilgi</p>
+</header>
+<nav>
+ <button onclick="show('home')">Ana Sayfa</button>
+ <button onclick="show('calc')">Hesaplama</button>
+ <button onclick="show('plc')">PLC</button>
+ <button onclick="show('fault')">Arıza</button>
+ <button onclick="show('notes')">Notlar</button>
+</nav>
+<main>
+<section id="home" class="active">
+ <h2>⚡ Hepsi bir arada</h2>
+ <div class="grid">
+  <div class="card" onclick="show('calc')"><div class="symbol">∑</div><b>Elektrik Hesaplama</b><small>Volt, amper, watt</small></div>
+  <div class="card" onclick="show('plc')"><div class="symbol">▦</div><b>PLC Merkezi</b><small>Kapılar ve mantık</small></div>
+  <div class="card" onclick="show('circuits')"><div class="symbol">⌁</div><b>Kumanda Devreleri</b><small>Start, stop, kontaktör</small></div>
+  <div class="card" onclick="show('fault')"><div class="symbol">⚙</div><b>Arıza Rehberi</b><small>Arıza bulma adımları</small></div>
+  <div class="card" onclick="show('motor')"><div class="symbol">◉</div><b>Motor Bilgileri</b><small>Motor akım hesabı</small></div>
+  <div class="card" onclick="show('notes')"><div class="symbol">▤</div><b>Teknik Notlar</b><small>Kendi notlarını kaydet</small></div>
+ </div>
+</section>
+
+<section id="calc">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>Elektrik Hesaplama</h2>
+ <div class="panel">
+  <label>Hesaplama türü</label>
+  <select id="type">
+   <option value="v">Volt = Watt / Amper</option>
+   <option value="a">Amper = Watt / Volt</option>
+   <option value="w">Watt = Volt × Amper</option>
+  </select>
+  <label>Birinci değer</label><input id="x" type="number" placeholder="Değer gir">
+  <label>İkinci değer</label><input id="y" type="number" placeholder="Değer gir">
+  <button onclick="calculate()">Hesapla</button>
+  <div class="result" id="calcResult">Sonuç bekleniyor</div>
+ </div>
+</section>
+
+<section id="plc">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>PLC Mantık Simülatörü</h2>
+ <div class="panel">
+  <p>Giriş I0.0</p><button id="a" onclick="toggle('a')">KAPALI</button>
+  <p>Giriş I0.1</p><button id="b" onclick="toggle('b')">KAPALI</button>
+  <p>Mantık kapısı</p>
+  <select id="gate" onchange="logic()">
+   <option value="and">AND (VE)</option>
+   <option value="or">OR (VEYA)</option>
+   <option value="not">NOT (DEĞİL - A)</option>
+  </select>
+  <div class="result" id="output">Q0.0 = 0</div>
+  <small>Bu bölüm eğitim amaçlı mantık simülasyonudur.</small>
+ </div>
+ <div class="panel">
+  <b>PLC Temel Bilgiler</b>
+  <div class="item">TON: Gecikmeli zamanlayıcı</div>
+  <div class="item">CTU: Yukarı sayıcı</div>
+  <div class="item">NO: Normalde açık kontak</div>
+  <div class="item">NC: Normalde kapalı kontak</div>
+ </div>
+</section>
+
+<section id="circuits">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>Kontaktör Kumanda Devreleri</h2>
+ <div class="panel">
+  <b>Start - Stop mühürleme prensibi</b>
+  <pre style="color:#57b9ff;white-space:pre-wrap">
+L
+│
+[ STOP NC ]
+│
+├──[ START NO ]──┐
+│                │
+└──[ K1 NO ]─────┘
+│
+( K1 Bobin )
+│
+N
+  </pre>
+  <p>Start butonuna basılınca K1 bobini enerjilenir. K1'in yardımcı NO kontağı kapanarak mühürleme sağlar. Stop butonu devreyi keser.</p>
+  <small>Şema eğitim amaçlıdır. Gerçek bağlantıda bobin gerilimi, koruma ve devre koşulları doğrulanmalıdır.</small>
+ </div>
+</section>
+
+<section id="fault">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>Arıza Bulma Rehberi</h2>
+ <div class="panel">
+  <b>Motor çalışmıyor</b>
+  <div class="item">1. Besleme gerilimini kontrol et.</div>
+  <div class="item">2. Sigorta ve termik röleyi kontrol et.</div>
+  <div class="item">3. Kontaktör bobin gerilimini ölç.</div>
+  <div class="item">4. Kumanda devresini incele.</div>
+  <div class="item">5. Motor ve kablo bağlantılarını kontrol et.</div>
+ </div>
+ <div class="panel">
+  <b>PLC çıkış vermiyor</b>
+  <div class="item">1. PLC beslemesini kontrol et.</div>
+  <div class="item">2. Giriş sinyallerini izle.</div>
+  <div class="item">3. Program koşullarını kontrol et.</div>
+  <div class="item">4. Çıkış LED'lerini incele.</div>
+  <div class="item">5. Çıkış bağlantısı ve yükü kontrol et.</div>
+ </div>
+</section>
+
+<section id="motor">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>Motor Bilgileri</h2>
+ <div class="panel">
+  <label>Motor gücü (kW)</label><input id="kw" type="number" placeholder="Örn. 2.2">
+  <label>Hat gerilimi (V)</label><input id="voltage" type="number" value="400">
+  <label>Güç faktörü (cosφ)</label><input id="pf" type="number" value="0.8" step="0.01">
+  <label>Verim (0-1)</label><input id="eff" type="number" value="0.85" step="0.01">
+  <button onclick="motorCalc()">Yaklaşık akımı hesapla</button>
+  <div class="result" id="motorResult">Sonuç bekleniyor</div>
+  <small>Üç fazlı motor için yaklaşık formül: I = P / (√3 × V × cosφ × η). Etiket akımını esas al.</small>
+ </div>
+</section>
+
+<section id="notes">
+ <button class="back" onclick="show('home')">← Ana sayfa</button>
+ <h2>Teknik Notlarım</h2>
+ <div class="panel">
+  <textarea id="note" rows="5" placeholder="Teknik notunu buraya yaz..."></textarea>
+  <button onclick="saveNote()">Notu kaydet</button>
+  <div id="saved"></div>
+ </div>
+</section>
+</main>
+<footer>ENES ELEKTRİK • Teknik Bilgi Merkezi</footer>
+<script>
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+}
+function calculate(){
+ let x=Number(document.getElementById('x').value);
+ let y=Number(document.getElementById('y').value);
+ let t=document.getElementById('type').value;
+ if(!x||!y){document.getElementById('calcResult').textContent='İki değeri de gir.';return}
+ let r=t==='v'?x/y:t==='a'?x/y:x*y;
+ document.getElementById('calcResult').textContent='Sonuç: '+r.toFixed(2)+(t==='v'?' V':t==='a'?' A':' W');
+}
+let states={a:false,b:false};
+function toggle(k){
+ states[k]=!states[k];
+ document.getElementById(k).textContent=states[k]?'AÇIK':'KAPALI';
+ logic();
+}
+function logic(){
+ let g=document.getElementById('gate').value;
+ let out=g==='and'?(states.a&&states.b):g==='or'?(states.a||states.b):!states.a;
+ document.getElementById('output').textContent='Q0.0 = '+(out?'1 (AKTİF)':'0 (PASİF)');
+}
+function motorCalc(){
+ let p=Number(document.getElementById('kw').value)*1000;
+ let v=Number(document.getElementById('voltage').value);
+ let pf=Number(document.getElementById('pf').value);
+ let e=Number(document.getElementById('eff').value);
+ if(!p||!v||!pf||!e||pf>1||e>1){document.getElementById('motorResult').textContent='Değerleri kontrol et.';return}
+ let i=p/(Math.sqrt(3)*v*pf*e);
+ document.getElementById('motorResult').textContent='Yaklaşık akım: '+i.toFixed(2)+' A';
+}
+function saveNote(){
+ let n=document.getElementById('note').value.trim();
+ if(!n)return;
+ let arr=JSON.parse(localStorage.getItem('enesNotes')||'[]');
+ arr.unshift(n);
+ localStorage.setItem('enesNotes',JSON.stringify(arr));
+ document.getElementById('note').value='';
+ renderNotes();
+}
+function renderNotes(){
+ let arr=JSON.parse(localStorage.getItem('enesNotes')||'[]');
+ document.getElementById('saved').innerHTML=arr.map((n,i)=>'<div class="item"></div>').join('');
+ document.getElementById('saved').innerHTML='';
+ arr.forEach((n,i)=>{
+  let d=document.createElement('div');d.className='item';
+  let p=document.createElement('p');p.textContent=n;
+  let b=document.createElement('button');b.textContent='Sil';b.onclick=()=>{
+   arr.splice(i,1);localStorage.setItem('enesNotes',JSON.stringify(arr));renderNotes();
+  };
+  d.append(p,b);document.getElementById('saved').append(d);
+ });
+}
+renderNotes();
+</script>
+</body>
+</html>
